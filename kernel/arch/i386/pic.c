@@ -37,8 +37,6 @@ void pic_remap(void) {
 	outb(0xA1, 0xFF);
 
 	log_msg(LOG_INFO, "PIC", "All intterrupt masked");
-
-	broadcast_status(BROADCAST_OK, "PIC");
 }
 
 void pic_clear_mask(uint8_t irq) {

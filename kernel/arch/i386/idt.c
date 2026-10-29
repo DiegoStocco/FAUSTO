@@ -40,5 +40,4 @@ void init_idt(void) {
 	idt_load();
 	__asm__ __volatile__ ("sti");
 	log_msg(LOG_INFO, "IDT", "Interrupts enabled");
-	broadcast_status(BROADCAST_OK, "IDT Setup");
 }
