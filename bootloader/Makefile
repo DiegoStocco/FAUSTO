@@ -7,7 +7,7 @@ TARGET = build/fausto_bootloader.bin
 TARGET_ELF = build/fausto_bootloader.elf
 linker = src/linker.ld
 
-.PHONY: clean 
+.PHONY: qemu clean 
 
 all: $(TARGET)
 	
@@ -24,6 +24,9 @@ $(TARGET_ELF): $(OBJS) $(linker)
 $(TARGET): $(TARGET_ELF)
 	@echo " OBJCOPY  $(TARGET_ELF)"
 	@$(OBJCOPY) -O binary $(TARGET_ELF) $@
+
+qemu: $(TARGET)
+	qemu-system-i386 -drive format=raw,file=$(TARGET)	
 
 clean:
 	@echo " RM $(OBJS)"
