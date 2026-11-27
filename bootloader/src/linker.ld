@@ -6,6 +6,7 @@ SECTIONS
 
 	.text : 
 	{
+		*(.boot)
 		*(.text)
 		*(.rodata)
 		*(.data)

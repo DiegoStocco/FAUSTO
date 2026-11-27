@@ -1,7 +1,10 @@
 .code16
+.section .boot, "ax"
 .global _start
 
 # -- MAIN BOOTLOADER SECTION -- #
+
+#.extern draw_splash
 
 _start:
 	cli
@@ -17,7 +20,29 @@ _start:
 	movw $0x7c00, %sp
 
 	call get_memory_map
+	jmp 2f	
+# Draws splash screen
+draw_to_screen:
+	mov $pre_splash_msg, %si	
+	call print_string
+	
+	mov $0x0013, %ax
+	int $0x10
 
+	call draw_splash
+
+	mov $0, %ax
+	1:
+	
+	call delay
+	inc %ax
+	cmp $2, %ax
+	jl 1b
+
+	# Switching back to text
+	mov $0x0003, %ax
+	int $0x10
+2:
 	# Read kernel
 	call setup_read_call
 	call read_kernel
@@ -32,6 +57,69 @@ _start:
 	ljmp $0x08, $protected_mode
 
 # -- 16-bit FUNCTIONS DEFINITIONS -- #
+draw_splash:
+	push %ax
+	push %bx
+	push %cx
+	push %dx
+	push %es
+
+	mov $0xA000, %ax
+	mov %ax, %es
+
+	mov $140, %cx     
+	mov $100, %dx      
+	mov $0x0C, %al     
+
+	jmp draw_loop
+
+draw_loop:
+	call draw_pixel     
+	inc %cx
+	cmp $180, %cx
+	jl draw_loop
+
+	#jmp hang
+
+end_draw:
+	pop %es
+	pop %dx
+	pop %cx
+	pop %bx
+	pop %ax
+	ret
+draw_pixel:
+	push %ax
+	push %dx
+
+	mov %dx, %di
+	shl $8, %di	// DI = Y * 256
+	shl $6, %dx	// DX = Y * 64
+	add %dx, %di	// DI = Y * 320
+
+	add %cx, %di	// DI = (Y * 320) + X
+
+	pop %dx
+	pop %ax
+
+	movb %al, %es:(%di)
+
+	ret
+
+delay:
+	push %cx
+	push %dx
+	push %ax
+
+	mov $0x0F, %cx
+	mov $0x4240, %dx
+	mov $0x86, %ah
+	int $0x15
+
+	pop %ax
+	pop %dx
+	pop %cx
+	ret
 
 # - Function: setup_read_call - #
 setup_read_call:
@@ -123,6 +211,8 @@ print_string:
 # -- ERROR FUNCTIONS -- #
 disk_error_msg:
 	.asciz "Disk read failed.\0"
+pre_splash_msg:
+	.asciz "Printing splash.\0"
 
 throw_disk_error:
 	mov $disk_error_msg, %si	
