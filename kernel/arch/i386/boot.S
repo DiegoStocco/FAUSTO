@@ -45,16 +45,16 @@ _start:
 	push %eax	# Frist arg (0x2BADB02)
 
 	# Paging config Identity mapping
-	movl $page_table, %edi
+	movl $page_table, %edi	# Pointer to paging table
 	xorl %eax, %eax
-	movl $1024, %ecx
+	movl $1024, %ecx	# Size 1024 bytes
 	rep stosl
 
 	# populating first page table (0x0 - 0x400000 -> first 4MB)
 	movl $page_table, %edi
 	xorl %eax, %eax
 
-1:
+	1:
 	movl %eax, %ecx
 	orl $0x003, %ecx	# Present + writable
 	movl %ecx, (%edi)
