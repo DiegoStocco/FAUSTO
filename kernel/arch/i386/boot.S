@@ -1,5 +1,4 @@
 /* Declare constanst for the multiboot header */
-#include <stdlib.h>
 .set ALIGN, 	1<<0			/* align loaded modules on page boundaries */
 .set MEMINFO, 	1<<1			/* provide memory map */
 .set FLAGS,	ALIGN | MEMINFO		/* Multiboot 'flag' field */
