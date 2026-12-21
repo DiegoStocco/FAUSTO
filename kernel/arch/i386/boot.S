@@ -45,13 +45,13 @@ _start:
 
 	# Paging config Identity mapping
 	movl $page_table, %edi	# Pointer to paging table
-	xorl %eax, %eax
+	xorl %eax, %eax		# Value to memset => 0
 	movl $1024, %ecx	# Size 1024 bytes
-	rep stosl
+	rep stosl		# Zeroes out 1024 bytes starting from the table addr 
 
 	# populating first page table (0x0 - 0x400000 -> first 4MB)
-	movl $page_table, %edi
-	xorl %eax, %eax
+	movl $page_table, %edi	# Pointer to paging table
+	xorl %eax, %eax	
 
 	1:
 	movl %eax, %ecx
@@ -59,8 +59,8 @@ _start:
 	movl %ecx, (%edi)
 
 	addl $0x1000, %eax	# Next page (4KB)
-	addl $4, %edi		# Net entry of the table (4 bytes)
-	cmpl $0x400000, %eax	# Arrived at 4MB?
+	addl $4, %edi		# Next entry of the table (4 bytes)
+	cmpl $0x400000, %eax	# Arrived at 4Mb?
 	jne 1b
 
 	# link page table to the first entry of page directory
