@@ -4,8 +4,6 @@
 
 # -- MAIN BOOTLOADER SECTION -- #
 
-#.extern draw_splash
-
 _start:
 	cli
 
@@ -20,29 +18,7 @@ _start:
 	movw $0x7c00, %sp
 
 	call get_memory_map
-	jmp 2f	
-# Draws splash screen
-draw_to_screen:
-	mov $pre_splash_msg, %si	
-	call print_string
-	
-	mov $0x0013, %ax
-	int $0x10
 
-	call draw_splash
-
-	mov $0, %ax
-	1:
-	
-	call delay
-	inc %ax
-	cmp $2, %ax
-	jl 1b
-
-	# Switching back to text
-	mov $0x0003, %ax
-	int $0x10
-2:
 	# Read kernel
 	call setup_read_call
 	call read_kernel
@@ -56,72 +32,8 @@ draw_to_screen:
 	# Long jump into protected mode
 	ljmp $0x08, $protected_mode
 
-# -- 16-bit FUNCTIONS DEFINITIONS -- #
-draw_splash:
-	push %ax
-	push %bx
-	push %cx
-	push %dx
-	push %es
-
-	mov $0xA000, %ax
-	mov %ax, %es
-
-	mov $140, %cx     
-	mov $100, %dx      
-	mov $0x0C, %al     
-
-	jmp draw_loop
-
-draw_loop:
-	call draw_pixel     
-	inc %cx
-	cmp $180, %cx
-	jl draw_loop
-
-	#jmp hang
-
-end_draw:
-	pop %es
-	pop %dx
-	pop %cx
-	pop %bx
-	pop %ax
-	ret
-draw_pixel:
-	push %ax
-	push %dx
-
-	mov %dx, %di
-	shl $8, %di	// DI = Y * 256
-	shl $6, %dx	// DX = Y * 64
-	add %dx, %di	// DI = Y * 320
-
-	add %cx, %di	// DI = (Y * 320) + X
-
-	pop %dx
-	pop %ax
-
-	movb %al, %es:(%di)
-
-	ret
-
-delay:
-	push %cx
-	push %dx
-	push %ax
-
-	mov $0x0F, %cx
-	mov $0x4240, %dx
-	mov $0x86, %ah
-	int $0x15
-
-	pop %ax
-	pop %dx
-	pop %cx
-	ret
-
-# - Function: setup_read_call - #
+# - FUNCTION: setup_read_call - #
+# Sets starting address for the BIOS to read the kernel from
 setup_read_call:
 	# Setting memory address for BIOS func call to read disk
 	movw $0x1000, %ax
@@ -129,53 +41,65 @@ setup_read_call:
 	xorw %bx, %bx	 # ES:BX = 0x1000:0000
 	ret
 	
-# - Function: read_kernel - #
+# - FUNCTION: read_kernel - #
+# Reads the sectors needed to load all kernel binary in memory.
+# The function reads two times because of the floppy disk geometry,
+# switching reading head in the second read.
 read_kernel:
-	mov boot_drive, %dl # Disk number
-	mov $0x02, %ah	 # BIOS read sector func
-	mov $17, %al	 # Number of sector to read
-	mov $0, %ch	 # Cylinder 0
-	mov $2, %cl	 # Sector 2
-	mov $0, %dh	 # Reading Head 0
+	# First Read
+	mov boot_drive, %dl 	# Disk number
+	mov $0x02, %ah	 	# BIOS read sector func
+	mov $17, %al	 	# Number of sector to read
+	mov $0, %ch	 	# Cylinder 0
+	mov $2, %cl	 	# Sector 2
+	mov $0, %dh	 	# Reading Head 0
 	int $0x13
-	jc throw_disk_error
 	
-	clc
+	jc throw_disk_error	# Checking carry flag for failed read
 
-	mov boot_drive, %dl
-	mov $0x00, %ah
-	int $0x13
+	clc			# Clears carry flag
 
+	# Disk refresh
+	mov boot_drive, %dl	# Disk number
+	mov $0x00, %ah		# Reset disk subsystem
+	int $0x13		
+
+	# Advances pointer to current sector after the first read
 	mov %es, %ax
 	add $0x0220, %ax
 	mov %ax, %es
 
 	xorw %bx, %bx
 	
-	mov boot_drive, %dl # Disk number
-	mov $0x02, %ah	 # BIOS read sector func
-	mov $8, %al	 # Number of sector to read
-	mov $0, %ch	 # Cylinder 0
-	mov $1, %cl	 # Sector 2
-	mov $1, %dh	 # Reading Head 0
+
+	# Second Read
+	mov boot_drive, %dl 	# Disk number
+	mov $0x02, %ah	 	# BIOS read sector func
+	mov $8, %al	 	# Number of sector to read
+	mov $0, %ch	 	# Cylinder 0
+	mov $1, %cl	 	# Sector 1
+	mov $1, %dh	 	# Reading Head 1
 	int $0x13
 	jc throw_disk_error
 
+	# Advances pointer to current sector after the second read
 	mov %es, %ax
 	add $0x0100, %ax
 	mov %ax, %es
-	
 
 	ret
 
-# - Function: switch_protected_mode - #
+# - FUNCTION: switch_protected_mode - #
+# Flips bit in cr0 register to trigger the protected mode switch
 switch_protected_mode:
 	mov %cr0, %eax
 	or $1, %al
 	mov %eax, %cr0
 	ret
 
-# - Function: putchar_realmode - #
+# - FUNCTION: putchar_realmode - #
+# Calls bios function to print a char on screen
+# Params: char => %al
 putchar_realmode:
 	push %ax
 	push %bx
@@ -189,7 +113,9 @@ putchar_realmode:
 	pop %ax
 	ret
 
-# - Function: print_string - #
+# - FUNCTION: print_string - #
+# Calls putchar_realmode iterating trough the string
+# Params: char *s => %si 
 print_string:
 	push %ax
 	push %si
@@ -208,12 +134,14 @@ print_string:
 	pop %ax
 	ret
 
-# -- ERROR FUNCTIONS -- #
+# -- ERROR STRINGS -- #
 disk_error_msg:
 	.asciz "Disk read failed.\0"
 pre_splash_msg:
 	.asciz "Printing splash.\0"
 
+# - FUNCTION: throw_disk_error - #
+# Prints the failed read error message on screen
 throw_disk_error:
 	mov $disk_error_msg, %si	
 	call print_string
@@ -271,7 +199,7 @@ gdt_descriptor:
 boot_drive:
 	.byte 0
 
-# -- CODE32 PROTECTED MODE -- #
+# -- CODE 32 PROTECTED MODE -- #
 
 .code32
 protected_mode:
@@ -289,7 +217,7 @@ protected_mode:
 	# Multiboot1 signature (response magic)
 	mov $0x2BADB002, %eax
 
-	# jump to kernel addres
+	# jump to kernel address
 	jmp 0x10000
 
 # Pad until 510 bytes and add MBR signature
