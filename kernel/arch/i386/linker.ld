@@ -8,6 +8,7 @@ SECTIONS
 	/* Multiboot header */
 	.text ALIGN(4K) :
 	{
+		*(.text.entry)
 		*(.multiboot)
 		*(.text)
 	}

@@ -7,7 +7,6 @@
 
 .section .multiboot
 .align 4
-    jmp _start # In case this file gets executed directly
 .long MAGIC
 .long FLAGS
 .long CHECKSUM
@@ -28,6 +27,10 @@ page_directory:
 .align 4096
 page_table:
 	.skip 4096
+
+/* This is put on top of the binary, if it is executed directly where it is loaded */
+.section .text.entry
+	jmp _start
 
 .section .text
 .global _start

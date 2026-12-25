@@ -2,4 +2,6 @@ imgdir
 *.a
 *.o
 gdb.sh
+iso
+fausto.iso
 .gitignore
