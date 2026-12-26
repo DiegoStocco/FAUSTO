@@ -1,7 +1,7 @@
 .section .data
 gdtr:
 	.short 0    // For size storage
-	.long 0 // For base storage
+	.long 0     // For base storage
 
 
 .section .text
@@ -15,4 +15,17 @@ load_gdt:
 	mov   8(%esp), %eax
 	mov   %eax, gdtr+2
 	lgdt  gdtr
+	call reload_segments
+	ret
+
+reload_segments:
+	ljmp $0x08, $reload_cs
+	reload_cs:
+	mov $0x10, %ax
+	mov %ax, %ds
+	mov %ax, %ds
+	mov %ax, %es
+	mov %ax, %fs
+	mov %ax, %gs
+	mov %ax, %ss
 	ret

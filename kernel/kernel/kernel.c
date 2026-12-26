@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <kernel/log.h>
 #include <kernel/memory.h>
+#include <kernel/gdt.h>
 #include <kernel/idt.h>
 #include <kernel/keyboard.h>
 #include <stdio.h>
@@ -22,6 +23,8 @@ void kernel_main(unsigned int magic, void* mb_info) {
 	initialize_tty();
 	testcolor_tty();
 	log_msg(LOG_INFO,"kernel","FAUSTO kernel running Version 1.0.0");
+	// - GDT - //
+	init_gdt();
 	// - MEMORY - //
 	init_memory();
 	memory_checksum();
