@@ -164,6 +164,10 @@ get_memory_map:
 	xor %ebx, %ebx		# Continuation  value
 
 read_e820_loop:
+	# Multiboot1 requires the size before every structure
+	movl $24, (%di)
+	add $4, %di
+
 	mov $0xE820, %eax
 	movl $0x534D4150, %edx	# 'SMAP'
 	mov $24, %ecx		# Entry buffer size
@@ -177,11 +181,11 @@ read_e820_loop:
 e820_done:
 	# Populate structure Multiboot_info at 0x9500
 	movl $0x40, 0x9500	# flags: bit 6 (mmap_*) valid
-	movl $0x9000, (0x9548)	# mmap_addr
+	movl $0x9000, (0x9500 + 48)	# mmap_addr
 	# Map len
 	sub $0x9000, %di
 	movzx %di, %eax
-	movl %eax, (0x9544)	# mmap_length
+	movl %eax, (0x9500 + 44)	# mmap_length
 	ret
 
 # -- GLOBAL DESCRIPTOR TABLE -- #
