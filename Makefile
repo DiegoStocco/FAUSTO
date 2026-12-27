@@ -16,6 +16,7 @@ sub: bootloader libc kernel
 help:
 	@echo -e "Targets available: \n"\
 		"-image\n"\
+		"-iso\n"\
 		"-clean\n"\
 		"-sub(bootloader + libc + kernel)\n"\
 		"-bootloader\n"\
