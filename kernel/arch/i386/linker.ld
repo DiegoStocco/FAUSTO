@@ -11,6 +11,7 @@ SECTIONS
 		*(.realtext.entry)
 	}
 
+	/* Multiboot header */
 	.multiboot : {
 		*(.multiboot)
 	}
@@ -22,8 +23,7 @@ SECTIONS
 	/* Higher half section */
 	. += 0xC0000000;
 
-	/* Multiboot header */
-	.text ALIGN(4K) : AT (ADDR (.text) - 0xC0000000)
+	.text : AT (ADDR (.text) - 0xC0000000)
 	{
 		*(.text)
 	}
