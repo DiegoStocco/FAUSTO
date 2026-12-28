@@ -4,7 +4,7 @@
 #include <stdio.h>
 
 // base must be between 2 and 16
-static int print_uint(uint64_t n, int base, bool capitalize) {
+static int print_uint(uint64_t n, unsigned int base, bool capitalize) {
     int cnt = 0;
     char first_letter;
     int digit;
@@ -14,7 +14,7 @@ static int print_uint(uint64_t n, int base, bool capitalize) {
     if(capitalize) first_letter = 'A';
     else first_letter = 'a';
 
-    while(x*base <= n) {
+    while(n / x >= base) {
         x *= base;
         digit_count++;
     }
@@ -91,7 +91,7 @@ int vprintf(const char * restrict fmt, va_list args) {
             case 'p':
                 putchar('0');
                 putchar('x');
-                count += 2 + print_uint((uint64_t)va_arg(args, void*), 16, true);
+                count += 2 + print_uint((uintptr_t)va_arg(args, void*), 16, true);
                 break;
             default:
                 goto fail;
