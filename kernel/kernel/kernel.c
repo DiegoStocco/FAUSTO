@@ -26,8 +26,8 @@ void kernel_main(unsigned int magic, void* mb_info) {
 	// - GDT - //
 	init_gdt();
 	// - MEMORY - //
-	init_memory();
-	memory_checksum();
+	// init_memory();
+	// memory_checksum();
 	// - IDT - //
 	init_idt();
 
