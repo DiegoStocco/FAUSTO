@@ -54,7 +54,7 @@ image: | sub
 iso: libc kernel
 	mkdir -p $(ISO_DIR)/boot/grub
 	cp $(KERNEL) $(ISO_DIR)/boot/fausto
-	printf 'menuentry "FAUSTO" {\n multiboot /boot/fausto\n boot\n}\n' > $(ISO_DIR)/boot/grub/grub.cfg
+	printf 'set timeout=0\nset default=0\nmenuentry "FAUSTO" {\n multiboot /boot/fausto\n boot\n}\n' > $(ISO_DIR)/boot/grub/grub.cfg
 	grub-mkrescue -o $(ISO) $(ISO_DIR)
 
 clean:
