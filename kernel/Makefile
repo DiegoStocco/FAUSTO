@@ -33,8 +33,6 @@ $(TARGET): $(arch_objs) $(asm_objs) $(kernel_objs) $(linker) $(LIBS)
 	@$(CC) -c $< -o $@ $(CCFLAGS) $(DFLAGS) 
 
 %.S.o: %.S
-	@mkdir -p $(ARCHDIR)/build/
-	
 	@echo " AS  $@"
 	@$(AS) $< -o $@
 
