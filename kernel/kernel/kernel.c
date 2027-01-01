@@ -32,7 +32,7 @@ void kernel_main(unsigned int magic, void* mb_info) {
 	init_idt();
 
 	log_msg(LOG_INFO, "system", "done.");
-	
+	log_msg(LOG_INFO, "t", "Wruff wruff :3c");	
 	while(1) {
 		char c = getchar();
 		char* s = (char*)&c;
