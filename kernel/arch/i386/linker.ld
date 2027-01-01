@@ -5,7 +5,8 @@ SECTIONS
 	/* 64kb Offset */
 	. = 0x10000;
 
-	_kernel_start = .;
+	_kernel_start_phys = .;
+	_kernel_start_virt = . + 0xC0000000;
 
 	.realtext.entry : {
 		*(.realtext.entry)
@@ -47,5 +48,6 @@ SECTIONS
 		*(.bss)
 	}
 
-	_kernel_end = .;
+	_kernel_end_phys = . - 0xC0000000;
+	_kernel_end_virt = .;
 }

@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <kernel/log.h>
-#include <kernel/memory.h>
+#include <kernel/page_allocator.h>
 #include <kernel/gdt.h>
 #include <kernel/idt.h>
 #include <kernel/keyboard.h>
@@ -17,19 +17,14 @@
 #error "This kernel must be compiled with an i386-elf compiler"
 #endif
 
-extern uint32_t _kernel_end; // Declared in linker script
-
 void kernel_main(unsigned int magic, void* mb_info) {
 	initialize_tty();
 	testcolor_tty();
 	log_msg(LOG_INFO,"kernel","FAUSTO kernel running Version 1.0.0");
-	// - GDT - //
+
 	init_gdt();
-	// - MEMORY - //
-	// init_memory();
-	// memory_checksum();
-	// - IDT - //
 	init_idt();
+	init_memory(mb_info);
 
 	log_msg(LOG_INFO, "system", "done.");
 	log_msg(LOG_INFO, "t", "Wruff wruff :3c");	
