@@ -6,7 +6,7 @@
 // VGA base options //
 #define VGA_WIDTH	80
 #define VGA_HEIGHT	25
-#define VGA_MEMORY	0xC03FF000
+#define VGA_MEMORY	0xC00B8000
 
 // VGA memory pointer
 uint16_t* vga_buffer = (uint16_t*)VGA_MEMORY;

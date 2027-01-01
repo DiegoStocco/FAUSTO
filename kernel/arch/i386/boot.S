@@ -43,21 +43,19 @@ _start:
 	mov $(stack_top - 0xC0000000), %esp
 
 	# Save multiboot parameters in the C stack
-	push %ebx	# Second arg (multiboot_info)
-	push %eax	# Frist arg (0x2BADB02)
+	add $0xC0000000, %ebx	# Convert address of multiboot_info to virtual
+	push %ebx	# Second arg (virtual address of multiboot_info)
+	push %eax	# First arg (0x2BADB02)
 
-	# populating first page table (from _kernel_start to _kernel_end)
-	movl $_kernel_start, %edi
-	shr $10, %edi
+	# populating first page table (first 4MiB)
+	movl $0, %edi
 	addl $(page_table - 0xC0000000), %edi	# Pointer to page table
-	xorl %eax, %eax	
 
-	movl $_kernel_start, %esi
+	movl $0, %esi
 
-	# Setup page table
-	# This assumes the kernel is less than 3MiB
+	# Have we written 4MiB yet?
 1:
-	cmpl $(_kernel_end - 0xC0000000), %esi
+	cmpl $0x400000, %esi
 	jge 2f
 
 	mov %esi, %edx	# Set address in page table
@@ -68,14 +66,13 @@ _start:
 	addl $4, %edi
 	jmp 1b
 2:
-	# Map video memory to 0xC03FF000 (present and read/write)
-	movl $(0x000B8000 | 0x03), page_table - 0xC0000000 + 1023*4
-
 	# Map the page table to both virtual addresses 0x00000000 and 0xC0000000.
 	movl $(page_table - 0xC0000000 + 0x003), page_directory - 0xC0000000 + 0
 	movl $(page_table - 0xC0000000 + 0x003), page_directory - 0xC0000000 + 768 * 4
+	# Recursive mapping
+	movl $(page_directory - 0xC0000000 + 0x003), page_directory - 0xC0000000 + 1023 * 4
 
-	# load the cr3 register with the address of the page directory
+	# load the cr3 register with the physical address of the page directory
 	movl $(page_directory - 0xC0000000), %eax
 	movl %eax, %cr3
 
@@ -97,7 +94,7 @@ higher_half:
 	movl %eax, %cr3
 
 	# Set up the stack with the higher half address
-	mov $stack_top, %esp
+	add $0xC0000000, %esp
 	
 	# Enter the kernel
 	call kernel_main
